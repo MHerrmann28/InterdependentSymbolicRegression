@@ -1,0 +1,27 @@
+# @package _here_
+
+max_depth: 20
+uct_explo: sqrt(2)
+alpha_I: 0.79
+alpha_D: 0.48
+beta: 0.3
+gamma: 0.07
+delta_I: 0.32
+delta_D: 0.90
+eval_batch: 1
+beam_size: 2
+epsilon_I: 0.005
+epsilon_D: 0.025
+min_points_split: 30
+episodes_per_sample: 1
+episodes:
+simulations_per_node:
+mode:
+train:
+  episodes: 1000000
+  simulations_per_node: 8
+  train_samples_per_episode: 20
+eval:
+  dataset_indices:
+  episodes:
+  simulations_per_node: 125

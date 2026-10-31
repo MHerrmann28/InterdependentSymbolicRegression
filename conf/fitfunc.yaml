@@ -1,0 +1,22 @@
+# @package _global_
+
+defaults:
+  - /paths/weight_path
+  - /workers
+  - /mcts/tol
+  - /mcts/hcache
+  - /mcts@termination: termination
+  - /mcts@mcts: mcts
+  - /architectures@ind.architecture: ind
+  - /architectures@dep.architecture: dep
+  - /expr@ind: ind
+  - /expr@dep: dep
+  - _self_
+
+model_name: MCTS_Interd_Model
+
+ind:
+  mcts: #do not fill
+
+dep:
+  mcts: #do not fill

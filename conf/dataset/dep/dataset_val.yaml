@@ -1,0 +1,21 @@
+# @package _here_
+
+total_variables: #Do not fill
+total_coefficients: #Do not fill
+word2id: #Do not fill
+max_number_of_points: 500
+type_of_sampling_points: constant
+predict_c: True
+shuffle: True
+fun_support:
+  max: 10
+  min: -10
+constants:
+  random_c: True
+  num_constants: 3
+  additive:
+    max: 2
+    min: -2
+  multiplicative:
+    max: 5
+    min: 0.1

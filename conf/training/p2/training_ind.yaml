@@ -1,0 +1,23 @@
+# @package _global_
+
+defaults:
+  - /paths/weight_path
+  - /workers
+  - /architectures@architecture: ind
+  - _self_
+
+model_name: Ind_Model_P2
+model_save_path: checkpoints
+vis_path: checkpoints/results
+
+batch_size: 100
+val_interval: 1
+
+dataset_train:
+  type_of_sampling_points: constant
+
+dataset_val:
+  type_of_sampling_points: constant
+
+train_path: data/single/P2/train
+val_path: data/single/P2/eval

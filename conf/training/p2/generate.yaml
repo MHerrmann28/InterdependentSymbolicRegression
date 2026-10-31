@@ -1,0 +1,35 @@
+# @package _global_
+
+defaults:
+  - /paths/file_path
+  - /paths/weight_path
+  - /workers
+  - /mcts/tol
+  - /mcts/hcache
+  - /mcts@termination: termination
+  - /mcts@mcts: mcts
+  - /architectures@ind.architecture: ind
+  - /architectures@dep.architecture: dep
+  - /dataset/ind@ind.dataset_train: dataset_train
+  - /dataset/ind@ind.dataset_val: dataset_val
+  - /dataset/dep@dep.dataset_train: dataset_train
+  - /dataset/dep@dep.dataset_val: dataset_val
+  - /expr@ind: ind
+  - /expr@dep: dep
+  - _self_
+
+couple_mode: single
+n_entries_per_file: 1000
+
+ind:
+  mcts: #Do not fill
+
+dep:
+  dataset_val:
+    min_number_of_points: 500
+  mcts: #Do not fill
+
+mcts:
+  train:
+    episodes: 50
+  beam_size: 64

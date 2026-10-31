@@ -1,0 +1,44 @@
+# @package _global_
+
+defaults:
+  - /paths/weight_path
+  - /workers
+  - /mcts/tol
+  - /mcts/hcache
+  - /mcts@termination: termination
+  - /mcts@mcts: mcts
+  - /architectures@ind.architecture: ind
+  - /architectures@dep.architecture: dep
+  - /dataset/ind@ind.dataset_val: dataset_val
+  - /dataset/dep@dep.dataset_val: dataset_val
+  - /expr@ind: ind
+  - /expr@dep: dep
+  - _self_
+
+val_path_ind: test_set/validation/single
+val_path_dep: test_set/validation/dual
+
+model_name: MCTS_Interd_Model
+model: dual_mcts
+
+ind:
+  dataset_val:
+    shuffle: False
+    constants:
+      random_c: False
+
+  mcts: #Do not fill
+
+dep:
+  dataset_val:
+    domain_mode: same #overlap #disjoint
+    min_number_of_points: 500
+    constants:
+      random_c: False
+
+  mcts: #Do not fill
+
+nesymres:
+  model: ../nesyrem/NeuralSymbolicRegressionThatScales/weights/10M.ckpt
+  eq_setting: ../nesyrem/NeuralSymbolicRegressionThatScales/jupyter/100M/eq_setting.json
+  cfg: ../nesyrem/NeuralSymbolicRegressionThatScales/jupyter/100M/config.yaml

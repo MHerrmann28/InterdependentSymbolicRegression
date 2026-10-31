@@ -1,0 +1,16 @@
+{
+  "max_range": 100,
+  "min_range": -100,
+  "max_const": 5,
+  "min_const": -5,
+  "max_samples": 500,
+  "min_samples": 250,
+  "weight_ops": {"+": 10, "*": 10, "-": 5, "/": 5, "pow2": 4, "pow3": 2, "pow4": 1, "pow5": 1, "log": 4, "exp": 4, "sin": 4, "cos": 4, "sqrt": 4},
+  "weight_vars": {"X": 7, "Coeff": 3},
+  "binary_ops": ["+", "-", "*", "/"],
+  "unary_ops": ["sin", "cos", "sqrt", "log", "exp", "pow2", "pow3", "pow4", "pow5"],
+  "vars": ["X"],
+  "coeff": ["Coeff"],
+  "pretrain": 1,
+  "dependent": 0
+}

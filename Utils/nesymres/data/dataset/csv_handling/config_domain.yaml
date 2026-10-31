@@ -1,0 +1,196 @@
+val_path_single: test_set/validation/single
+val_path_dual: test_set/validation/dual
+
+model_name: MCTS_Interd_Model
+model_load_path_ind: ../../../RL/checkpoints/single/gnn/SV_Bs/RL/train/checkpoints/single/PVGNN_0.014986.pth
+model_load_path_dep: ../../../RL/checkpoints/dual/gnn/SV_Bs/RL/train/checkpoints/dual/PVGNN_0.047318.pth
+vis_path: RL/train/results
+reload_model: 0
+model: dual_mcts
+
+n_workers: 1 #10
+n_nn: 1 #5
+use_external_evaluator: False
+early_stopping: False
+tol: 1e-5
+couple_mode: dual
+max_time: 750 #3600 #seconds
+max_total_iterations: 2500 #2500 #25000 #25000
+root_fixing: alternating
+n_trails: 8
+directions: [maximize, maximize] #[maximize, minimize] #
+objectives: [g_score_combined, g_hit_count_combined] #[is_close_95, reward] #[reward, diff] #
+user_attribs: [f_score_combined, g_score_combined, f_score_mcts, g_score_mcts, f_score_rollout, g_score_rollout, f_hit_count_combined, g_hit_count_combined, f_hit_count_mcts, g_hit_count_mcts, f_hit_count_rollout, g_hit_count_rollout, time]
+metric: C
+compare_mcts_and_rollouts: False
+save_c_evaluations_to_file: False
+load_c_evaluations_from_file: False
+save_nn_bs_to_file: False
+load_nn_bs_from_file: False
+load_nn_mcts_from_file: False
+save_nn_mcts_to_file: False
+logging: False
+file_paths:
+
+ind:
+  word2id: #Do not fill
+  max_expr_len: 30
+  variables: [x_1]
+
+  dataset_val:
+    total_variables: #Do not fill
+    total_coefficients: #Do not fill
+    word2id: #Do not fill
+    max_number_of_points: 500 #500
+    type_of_sampling_points: constant
+    predict_c: True
+    shuffle: False
+    fun_support:
+      max: 10
+      min: -10
+    constants:
+      random_c: False
+      num_constants: 3
+      additive:
+        max: 2
+        min: -2
+      multiplicative:
+        max: 5
+        min: 0.1
+
+  architecture:
+    type: dual
+    lr: 1e-4
+    weight_decay: 0
+    dropout: 0
+    hidden_dim: 512
+    out_dim: 60
+    max_expr_len: 30
+    use_nesymres: 0
+    graph_transformer:
+      emb_dim: 32
+      emb_arity_dim: 8
+      hidden_dim:
+      num_relations: 3
+      n_layers: 5
+      max_depth: 20
+      dropout:
+      out_dim:
+    set_transformer:
+      bit16: True
+      norm: False
+      linear: False
+      normalize: False
+      in_dim: 2
+      hidden_dim:
+      n_heads: 8
+      n_layers: 5
+      n_features: 10
+      n_induced_points: 50
+      dropout:
+      device:
+    decoder:
+      in_dim:
+      ff_dim: 512
+      n_layers: 5
+      n_heads: 8
+      dropout:
+
+  mcts:
+
+dep:
+  word2id: #Do not fill
+  max_expr_len: 30
+  variables: [x_0, x_1]
+
+  dataset_val:
+    domain_mode: same
+    total_variables: #Do not fill
+    total_coefficients: #Do not fill
+    word2id: #Do not fill
+    max_number_of_points: 500 #500
+    min_number_of_points: 500
+    type_of_sampling_points: constant
+    predict_c: True
+    fun_support:
+      max: 10
+      min: -10
+    constants:
+      random_c: False
+      num_constants: 3
+      additive:
+        max: 2
+        min: -2
+      multiplicative:
+        max: 5
+        min: 0.1
+
+  mcts:
+
+  architecture:
+    type: dual
+    lr: 1e-4
+    weight_decay: 0
+    dropout: 0
+    hidden_dim: 512
+    out_dim: 60
+    max_expr_len: 30
+    use_nesymres: 0
+    graph_transformer:
+      emb_dim: 32
+      emb_arity_dim: 8
+      hidden_dim:
+      num_relations: 4
+      n_layers: 5
+      max_depth: 20
+      dropout:
+      out_dim:
+    set_transformer:
+      bit16: True
+      norm: False
+      linear: False
+      normalize: False
+      in_dim: 2
+      hidden_dim:
+      n_heads: 8
+      n_layers: 5
+      n_features: 10
+      n_induced_points: 50
+      dropout:
+      device:
+    decoder:
+      in_dim:
+      ff_dim: 512
+      n_layers: 5
+      n_heads: 8
+      dropout:
+
+mcts:
+  max_depth: 20
+  uct_beta: 0.6
+  uct_lam0: 0.85
+  uct_explo: sqrt(2)
+  alpha_1: 0.79
+  alpha_2: 0.48
+  beta: 0.3
+  gamma: 0.07
+  delta_1: 0.32
+  delta_2: 0.90
+  eval_batch: 1
+  beam_size: 2
+  prune: False
+  top_k_th_1: 0.005 #0.005
+  top_k_th_2: 0.025 #0.025
+  min_points_split: 30
+  episodes_per_sample: 1
+  episodes:
+  simulations_per_node:
+  mode:
+  train:
+    episodes: 1000000
+    simulations_per_node: 8
+    train_samples_per_episode: 20
+  eval:
+    dataset_indices:
+    episodes:
+    simulations_per_node: 125 #1500 #75

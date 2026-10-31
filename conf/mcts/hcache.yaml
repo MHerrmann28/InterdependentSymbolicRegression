@@ -1,0 +1,10 @@
+# @package _global_
+
+#this cache is only used for hyperparameter tuning!
+save_c_evaluations_to_file: False
+load_c_evaluations_from_file: False
+save_nn_bs_to_file: False
+load_nn_bs_from_file: False
+load_nn_mcts_from_file: False
+save_nn_mcts_to_file: False
+file_paths:

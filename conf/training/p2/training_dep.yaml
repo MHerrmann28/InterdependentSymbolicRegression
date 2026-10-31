@@ -1,0 +1,23 @@
+# @package _global_
+
+defaults:
+  - /paths/weight_path
+  - /workers
+  - /architectures@architecture: dep
+  - _self_
+
+model_name: Dep_Model_P2
+model_save_path: checkpoints
+vis_path: checkpoints/results
+
+batch_size: 100
+val_interval: 1
+
+dataset_train:
+  type_of_sampling_points: constant
+
+dataset_val:
+  type_of_sampling_points: constant
+
+train_path: data/dual/P2/train
+val_path: data/dual/P2/eval

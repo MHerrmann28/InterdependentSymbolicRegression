@@ -1,0 +1,5 @@
+# @package _here_
+
+early_stopping: False
+max_time: 750 #seconds
+max_total_iterations: 2500

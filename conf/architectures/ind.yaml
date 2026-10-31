@@ -1,0 +1,8 @@
+# @package _here_
+
+defaults:
+  - base
+  - _self_
+
+graph_transformer:
+  num_relations: 3

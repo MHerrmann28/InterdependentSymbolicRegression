@@ -1,0 +1,5 @@
+# @package _here_
+
+  word2id: #Do not fill
+  max_expr_len: 30
+  variables: [x_0, x_1]

@@ -1,0 +1,5 @@
+# @package _global_
+
+model_name: MCTS_Interd_Model
+model_load_path_ind: checkpoints/IndModel.pth
+model_load_path_dep: checkpoints/DepModel.pth

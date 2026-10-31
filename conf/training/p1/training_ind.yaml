@@ -1,0 +1,16 @@
+# @package _global_
+
+defaults:
+  - /paths/file_path
+  - /workers
+  - /architectures@architecture: ind
+  - /dataset@dataset_train: ind/dataset_train
+  - /dataset@dataset_val: ind/dataset_val
+  - _self_
+
+model_name: Ind_Model_P1
+model_path: checkpoints
+vis_path: checkpoints/results
+
+batch_size: 100
+val_interval: 1

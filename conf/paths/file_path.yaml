@@ -1,0 +1,6 @@
+# @package _global_
+
+train_path_ind: data/single/datasets/1000
+val_path_ind: data/single/raw_datasets/150
+train_path_dep: data/dual/datasets/1000
+val_path_dep: data/dual/raw_datasets/150

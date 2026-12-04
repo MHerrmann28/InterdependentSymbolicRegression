@@ -193,7 +193,7 @@ class DualMCTSProcess(multiprocessing.Process):
         self.loader.load_data = False
         self.mcts_data_ind.tree.reset_all_encodings(True)
         self.mcts_data_dep.tree.reset_all_encodings(True)
-        self.episode_loop(0, d_ind, d_dep)
+        return self.episode_loop(0, d_ind, d_dep)
 
     def main_loop(self):
         """
@@ -376,6 +376,8 @@ class DualMCTSProcess(multiprocessing.Process):
                                                              test_rewards_combined,
                                                              end_train_sample_time - start_train_sample_time,
                                                              self.loader.data))
+
+        return best_model_combined, best_model_mcts, best_model_rollout
 
     def _update_curr_root(self, curr_root_expansion, curr_root_ind, curr_root_dep, rnc_ind, rnc_dep, tep):
         if curr_root_expansion == 'ind':

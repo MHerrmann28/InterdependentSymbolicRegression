@@ -184,3 +184,103 @@ To change the domain type of the two sampled expressions you can use one of the 
 * disjoint (sample domains have a gap of 20%)
 
 It is also possible to run the sequential nesymres baseline with this script. Therefore, change the **model** entry in the conf/validation.yaml file from **dual_mcts** to **nesymres**. Also make sure that the additional configs and weights required are correctly defined in the nesymres entry of the config (they can be downloaded from [[NeuralSymbolicRegressionThatScales](https://https://github.com/SymposiumOrganization/NeuralSymbolicRegressionThatScales)]).
+
+## API Integration
+Besides running **fitfunc.py** directly, the framework can be used as a service through an HTTP API (FastAPI).
+This makes it easy to call ISR from other programs or containers, e.g. an MCP server running in its own Docker container.
+
+A single fit can take several minutes, so the API works asynchronously:
+you submit a fit job, get back a job id right away, and then poll that id until the job is finished.
+
+### Starting the API
+Download the pretrained checkpoints first (see [Pretrained models](#pretrained-models)) and put them in the **checkpoints** folder.
+
+Locally (from the repository root):
+```
+uvicorn server.app:app --host 0.0.0.0 --port 8000 --workers 1
+```
+
+With Docker (requires the NVIDIA Container Toolkit for GPU support):
+```
+docker build -f docker/Dockerfile -t isr-api .
+docker run --rm --gpus all --shm-size=2g -p 8000:8000 \
+    -v "$(pwd)/checkpoints:/isr/checkpoints:ro" \
+    isr-api
+```
+The checkpoints are not part of the image. They are mounted read-only at runtime.
+
+Loading the neural networks takes some time after startup. The API accepts jobs once `GET /ready` returns 200.
+Interactive documentation (Swagger UI) is available at http://localhost:8000/docs.
+
+**Important:** always run exactly one uvicorn worker (`--workers 1`). Jobs are kept in memory, so with several workers a job created by one worker would be unknown to the others.
+
+### Endpoints
+| Method | Path | Description |
+|---|---|---|
+| POST | `/v1/fits` | Submit a fit job. Returns `202` with the job id and a `Location` header |
+| GET | `/v1/fits/{job_id}` | Get the job's state, and its result once it is done |
+| GET | `/health` | Liveness: is the fit worker process alive? |
+| GET | `/ready` | Readiness: are the networks loaded and is the API ready for jobs? |
+
+### Example
+Submit a job. `points_ind` and `points_dep` each have shape `[2, N]`: row 0 holds the inputs, row 1 the outputs.
+* `points_ind`: samples of the independent expression, `x` and `f(x)`
+* `points_dep`: samples of the dependent expression, `x'` and `g(x', f(x'))`
+```
+curl -X POST http://localhost:8000/v1/fits \
+     -H "Content-Type: application/json" \
+     -d '{"points_ind": [[1.0, 2.0, 3.0], [1.0, 2.0, 3.0]],
+
+```
+Response (`202 Accepted`):
+```
+{"job_id": "3f2a9c...", "state": "queued"}
+```
+Poll the job:
+```
+curl http://localhost:8000/v1/fits/3f2a9c...
+```
+Once the job is done:
+```
+{
+  "job_id": "3f2a9c...",
+  "state": "done",
+  "created_at": ..., "started_at": ..., "finished_at": ...,
+  "result": {
+    "combined": {"f": "x_1", "g": "4.306*x_0 - x_1", "nrmse": 2e-14},
+    "mcts":     {...},
+    "rollout":  {...}
+
+  "error": null
+}
+```
+`combined`, `mcts` and `rollout` are the best solutions found by the different search strategies. Each one may be `null` if that strategy found no solution.
+In `f`, `x_1` is the input variable. In `g`, `x_0` is the value of `f`.
+
+### Job states
+`queued` → `running` → `done` | `failed`
+
+Jobs run one at a time in submission order. A failed job contains a short error message in `error`.
+Finished jobs are deleted after a configurable time (default: 1 hour).
+
+### Error codes
+| Code | Meaning |
+|---|---|
+| 404 | Unknown job id, or the job has already been deleted |
+| 413 | Too many points in the request |
+| 422 | Invalid request (wrong shape, NaN/inf values, unknown fields) |
+| 503 | Queue full or worker not ready; retry after the time in the `Retry-After` header |
+
+### Configuration
+The API is configured through environment variables (with Docker: `-e NAME=value`):
+
+| Variable | Default | Description |
+|---|---|---|
+| `ISR_MAX_QUEUED_JOBS` | 20 | Maximum number of unfinished jobs |
+| `ISR_MAX_POINTS` | 10000 | Maximum number of points per request |
+| `ISR_JOB_TTL_SECS` | 3600 | How long finished jobs are kept |
+| `ISR_SHUTDOWN_TIMEOUT_SECS` | 30 | Time the worker gets to shut down cleanly |
+| `ISR_HYDRA_OVERRIDES` | – | Space-separated Hydra overrides, e.g. `"termination.max_time=60"` |
+| `ISR_LOG_LEVEL` | INFO | Log level |
+
+The search hyperparameters are the same ones used by **fitfunc.py** (conf/fitfunc.yaml).

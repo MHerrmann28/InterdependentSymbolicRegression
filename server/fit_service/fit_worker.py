@@ -1,6 +1,7 @@
 import logging
 import traceback
 from multiprocessing import get_context
+import time
 
 import hydra
 import torch as T
@@ -61,9 +62,15 @@ def fit_worker(job_q, done_q, overrides=(), log_level="INFO"):
                                          inference_result_queues, nn_stop)
     logger.info("Inference servers started")
 
-    done_q.put((READY_MESSAGE_ID, "ready", None))
-
     try:
+        servers = [*ind_nn, *dep_nn]
+        while not all(s.loaded_checkpoint.is_set() for s in servers):
+            if not all(s.is_alive() for s in servers):
+                raise RuntimeError("Inference server failed to load its model (see log above)")
+            time.sleep(0.5)
+
+        done_q.put((READY_MESSAGE_ID, "ready", None))
+
         while True:
             job = job_q.get()
             if job is None:  # poison pill

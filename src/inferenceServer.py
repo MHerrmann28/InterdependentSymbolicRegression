@@ -21,6 +21,7 @@ class InferenceServer(multiprocessing.Process, ABC):
         self.rqs = rqs
         self.stop_event = stop_event
         self.model = None
+        self.loaded_checkpoint = multiprocessing.Event()
 
     def collect_batch(self, max_batch_size=256, max_wait_ms=5):
         first = self.tq.get()
@@ -72,6 +73,8 @@ class InferenceServer(multiprocessing.Process, ABC):
             self.model.load_state_dict(checkpoint["model_state_dict"])
             self.model.eval()
             print('Checkpoint successfully loaded.')
+        else:
+            raise FileNotFoundError(f"{self.name}: no checkpoint found at {self.checkpoint_path()}")
 
     @abstractmethod
     def forward(self, graphs, points):
@@ -110,6 +113,7 @@ class InferenceServer(multiprocessing.Process, ABC):
         set_float32_matmul_precision("high")
 
         self.load_model()
+        self.loaded_checkpoint.set()
 
         while not self.stop_event.is_set():
             requests = self.collect_batch()

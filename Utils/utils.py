@@ -92,7 +92,7 @@ def save_model_by_count(model, path, name, n_saves, save_c, stage, workers):
 
 def load_model(path, name):
     if path.endswith(".pth"):
-        checkpoint = T.load(path, weights_only=True)
+        checkpoint = T.load(path, weights_only=True, map_location="cpu")
         return checkpoint
     else:
         try:
@@ -115,7 +115,7 @@ def load_model(path, name):
             if not os.path.exists(candidate):
                 continue
             try:
-                return T.load(candidate, weights_only=True)
+                return T.load(candidate, weights_only=True, map_location="cpu")
             except Exception as e:
                 print(f"Failed to load {candidate}: {e}")
                 continue
